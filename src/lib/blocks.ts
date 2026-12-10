@@ -30,6 +30,26 @@ export function blocks(f: Fiche, asTable = false): Block[] {
   const P = (label: string | undefined, text?: string) => { if (tr(text)) B.push({ t: "p", label, text: nb(tr(text)) }); };
   const H = (text: string) => B.push({ t: "h", text });
 
+  if (asTable && f.mode === "el") {
+    if (tr(f.intro)) { H("Introduction"); P(undefined, f.intro); }
+    if (tr(f.problematique)) B.push({ t: "box", label: "Problématique", text: nb(tr(f.problematique)) });
+    f.mouvements
+      .filter((m) => m.titre || m.lignes || m.citations.some((c) => c.citation || c.analyse || c.procede))
+      .forEach((m, i) => {
+        B.push({ t: "h2", text: `${ROMAN[i] || i + 1}. ${tr(m.titre) || "Mouvement " + (i + 1)}`, note: tr(m.lignes) || undefined });
+        const rows = m.citations
+          .filter((c) => tr(c.citation) || tr(c.procede) || tr(c.analyse))
+          .map((c) => [nb(tr(c.procede)), tr(c.citation) ? `« ${nb(unquote(tr(c.citation)))} »` : "", nb(tr(c.ligne) || tr(m.lignes)), nb(tr(c.analyse))]);
+        if (rows.length) B.push({ t: "table", head: TABLE_HEAD, rows });
+      });
+    if (tr(f.conclusion) || tr(f.ouverture)) {
+      H("Conclusion");
+      P(undefined, f.conclusion);
+      P("Ouverture", f.ouverture);
+    }
+    return B;
+  }
+
   if (f.mode === "tableau" || asTable) {
     const pb = f.mode === "dissert" ? "" : f.problematique;
     if (tr(pb)) B.push({ t: "box", label: "Problématique", text: nb(tr(pb)) });
