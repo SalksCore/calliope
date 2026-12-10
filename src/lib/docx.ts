@@ -1,9 +1,9 @@
-import { blocks, endsWithWord, fileName, kicker, metaLines, titleOf } from "./blocks";
+import { blocks, endsWithWord, fileName, kicker, metaLines, TABLE_COLS, titleOf } from "./blocks";
 import type { Fiche } from "./fiche";
-import { TEMPLATES, hex, type TemplateKey } from "./templates";
+import { hex, type Template } from "./templates";
 
-export async function ficheToDOCX(f: Fiche, key: TemplateKey) {
-  const T = TEMPLATES[key];
+/** T : le modèle déjà résolu (design.ts). asTable : exporter en tableau d'explicitation. */
+export async function ficheToDOCX(f: Fiche, T: Template, asTable = false) {
   const D = await import("docx");
   const acc = hex(T.accent), bar = hex(T.bar), hl = hex(T.highlight);
   const sz = Math.round(T.size * 2), font = T.docFont, gap = T.gap;
@@ -21,7 +21,7 @@ export async function ficheToDOCX(f: Fiche, key: TemplateKey) {
 
   const children: (InstanceType<typeof D.Paragraph> | InstanceType<typeof D.Table>)[] = [];
   const head = [
-    new D.Paragraph({ spacing: { after: 80 }, children: [lab(kicker(f))] }),
+    new D.Paragraph({ spacing: { after: 80 }, children: [lab(kicker(f, asTable))] }),
     new D.Paragraph({ spacing: { after: 120 }, children: [run(titleOf(f), { size: sz + 24, bold: true }), ...dot(sz + 24, titleOf(f))] }),
     ...metaLines(f).map((m) => new D.Paragraph({ spacing: { after: 30 }, children: [run(m, { color: "6A6472", size: sz - 1 })] })),
   ];
@@ -46,7 +46,7 @@ export async function ficheToDOCX(f: Fiche, key: TemplateKey) {
   } else children.push(...head);
   children.push(new D.Paragraph({ spacing: { after: 220 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 14, color: bar, space: 4 } }, children: [] }));
 
-  for (const b of blocks(f)) {
+  for (const b of blocks(f, asTable)) {
     if (b.t === "h") {
       children.push(new D.Paragraph({ keepNext: true, spacing: { before: 300 * gap, after: 120 }, children: [run(b.text, { size: sz + 9, bold: true }), ...dot(sz + 9, b.text)] }));
     } else if (b.t === "h2") {
@@ -68,6 +68,29 @@ export async function ficheToDOCX(f: Fiche, key: TemplateKey) {
     } else if (b.t === "p") {
       if (b.label) children.push(new D.Paragraph({ keepNext: true, spacing: { before: 80 * gap, after: 30 }, children: [lab(b.label)] }));
       children.push(new D.Paragraph({ spacing: { after: 140 * gap, line: 300 }, children: lines(b.text) }));
+    } else if (b.t === "table") {
+      const light = (T.bar[0] * 0.299 + T.bar[1] * 0.587 + T.bar[2] * 0.114) > 160;
+      const headInk = T.outline || light ? "1A171C" : "FFFFFF";
+      const line = { style: D.BorderStyle.SINGLE, size: 4, color: "D3CCD8" };
+      const borders = { top: line, bottom: line, left: line, right: line };
+      const cell = (content: (InstanceType<typeof D.TextRun>)[], i: number, fill?: string) => new D.TableCell({
+        borders,
+        width: { size: Math.round(TABLE_COLS[i] * 100), type: D.WidthType.PERCENTAGE },
+        margins: { top: 70, bottom: 70, left: 90, right: 90 },
+        ...(fill ? { shading: { type: D.ShadingType.CLEAR, fill, color: "auto" } } : {}),
+        children: [new D.Paragraph({ children: content })],
+      });
+      const fmt = (txt: string, i: number) => i === 1
+        ? lines(txt, { italics: true, font: "Georgia" })
+        : i === 2 ? lines(txt, { font: "Consolas", size: sz - 3, color: "6A6472" }) : lines(txt, { bold: i === 0 });
+      children.push(new D.Table({
+        width: { size: 100, type: D.WidthType.PERCENTAGE },
+        rows: [
+          new D.TableRow({ tableHeader: true, children: b.head.map((h, i) => cell([run(T.label === "mono" ? h.toUpperCase() : h, { bold: true, color: headInk, size: sz - 2 })], i, T.outline ? undefined : bar)) }),
+          ...b.rows.map((row, r) => new D.TableRow({ cantSplit: false, children: row.map((c, i) => cell(fmt(c, i), i, !T.outline && r % 2 === 1 ? hl : undefined)) })),
+        ],
+      }));
+      children.push(new D.Paragraph({ spacing: { after: 200 }, children: [] }));
     } else {
       children.push(new D.Paragraph({ spacing: { after: 60 * gap }, children: [] }));
     }
@@ -88,5 +111,5 @@ export async function ficheToDOCX(f: Fiche, key: TemplateKey) {
       children,
     }],
   });
-  return { filename: fileName(f, "docx"), blob: await D.Packer.toBlob(doc) };
+  return { filename: fileName(f, "docx", asTable), blob: await D.Packer.toBlob(doc) };
 }

@@ -1,4 +1,4 @@
-import { ROMAN, type Fiche } from "./fiche";
+import { lignesOf, ROMAN, type Fiche } from "./fiche";
 
 /**
  * Contenu d'une fiche mis à plat en blocs. L'aperçu en direct, le PDF et le
@@ -11,17 +11,35 @@ export type Block =
   | { t: "p"; label?: string; text: string }
   | { t: "quote"; text: string; ref?: string }
   | { t: "box"; label: string; text: string }
+  | { t: "table"; head: string[]; rows: string[][] }
   | { t: "space" };
+
+/** Les quatre colonnes du tableau d'explicitation (mode 3). */
+export const TABLE_HEAD = ["Nommer", "Citer", "Justifier", "Expliciter"];
+/** Largeur de chaque colonne, en part de la largeur utile. */
+export const TABLE_COLS = [0.2, 0.32, 0.12, 0.36];
 
 /** Espaces insécables de la typographie française. */
 export const nb = (s: string) => (s || "").replace(/« /g, "« ").replace(/ ([»:;?!])/g, " $1");
 const unquote = (s: string) => s.replace(/^[«"“\s ]+|[»"”\s ]+$/g, "");
 const tr = (s?: string) => (s || "").trim();
 
-export function blocks(f: Fiche): Block[] {
+/** asTable : la fiche (EL ou dissertation) est exportée en tableau d'explicitation. */
+export function blocks(f: Fiche, asTable = false): Block[] {
   const B: Block[] = [];
   const P = (label: string | undefined, text?: string) => { if (tr(text)) B.push({ t: "p", label, text: nb(tr(text)) }); };
   const H = (text: string) => B.push({ t: "h", text });
+
+  if (f.mode === "tableau" || asTable) {
+    const pb = f.mode === "dissert" ? "" : f.problematique;
+    if (tr(pb)) B.push({ t: "box", label: "Problématique", text: nb(tr(pb)) });
+    const rows = lignesOf(f)
+      .filter((l) => tr(l.nommer) || tr(l.citer) || tr(l.justifier) || tr(l.expliciter))
+      .map((l) => [nb(tr(l.nommer)), tr(l.citer) ? `« ${nb(unquote(tr(l.citer)))} »` : "", nb(tr(l.justifier)), nb(tr(l.expliciter))]);
+    if (rows.length) B.push({ t: "table", head: TABLE_HEAD, rows });
+    if (f.mode === "tableau" && tr(f.notes)) { H("Notes"); P(undefined, f.notes); }
+    return B;
+  }
 
   if (f.mode === "el") {
     if (tr(f.intro)) { H("Introduction"); P(undefined, f.intro); }
@@ -68,12 +86,13 @@ export function blocks(f: Fiche): Block[] {
   return B;
 }
 
-export function kicker(f: Fiche) {
+export function kicker(f: Fiche, asTable = false) {
+  if (f.mode === "tableau" || asTable) return ["TABLEAU D'EXPLICITATION", f.mode === "dissert" ? "" : tr(f.numero).toUpperCase()].filter(Boolean).join(" · ");
   return f.mode === "el" ? ["EXPLICATION LINÉAIRE", tr(f.numero).toUpperCase()].filter(Boolean).join(" · ") : "DISSERTATION";
 }
 
 export function metaLines(f: Fiche): string[] {
-  if (f.mode === "el") return [[f.auteur, f.oeuvre].map(tr).filter(Boolean).join(", "), tr(f.parcours)].filter(Boolean);
+  if (f.mode !== "dissert") return [[f.auteur, f.oeuvre].map(tr).filter(Boolean).join(", "), tr(f.parcours)].filter(Boolean);
   return ([["Auteur", f.auteur], ["Œuvre", f.oeuvre], ["Parution", f.annee], ["Genre", f.genre], ["Mouvement", f.mouvement], ["Parcours", f.parcours]] as const)
     .filter(([, v]) => tr(v)).map(([k, v]) => `${k} : ${tr(v)}`);
 }
@@ -81,7 +100,8 @@ export function metaLines(f: Fiche): string[] {
 export const titleOf = (f: Fiche) => tr(f.titre) || "Fiche sans titre";
 export const endsWithWord = (s: string) => /[0-9A-Za-zÀ-ÿœŒ]$/.test(s);
 
-export function fileName(f: Fiche, ext: string) {
+export function fileName(f: Fiche, ext: string, asTable = false) {
   const base = titleOf(f).replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").slice(0, 80);
-  return (f.mode === "el" ? "EL - " : "Dissert - ") + base + "." + ext;
+  const prefix = f.mode === "tableau" || asTable ? "Tableau - " : f.mode === "el" ? "EL - " : "Dissert - ";
+  return prefix + base + "." + ext;
 }

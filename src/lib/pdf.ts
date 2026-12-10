@@ -1,7 +1,7 @@
 import { asset } from "./asset";
-import { blocks, endsWithWord, fileName, kicker, metaLines, titleOf } from "./blocks";
+import { blocks, endsWithWord, fileName, kicker, metaLines, TABLE_COLS, titleOf } from "./blocks";
 import type { Fiche } from "./fiche";
-import { TEMPLATES, type TemplateKey } from "./templates";
+import type { Template } from "./templates";
 
 /* Polices embarquées dans le PDF (sous-ensembles latins, SIL OFL 1.1). */
 const FONT_FILES = {
@@ -34,8 +34,12 @@ type RGB = [number, number, number];
 const GREY: RGB = [106, 100, 114];
 const INK: RGB = [26, 23, 28];
 
-export async function ficheToPDF(f: Fiche, key: TemplateKey) {
-  const T = TEMPLATES[key];
+/** Lumineux ou sombre : le texte posé sur une couleur passe en blanc ou en encre. */
+const onColor = (c: RGB): RGB => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] > 160 ? INK : [255, 255, 255]);
+const LINE: RGB = [211, 204, 216];
+
+/** T : le modèle déjà résolu (design.ts). asTable : exporter en tableau d'explicitation. */
+export async function ficheToPDF(f: Fiche, T: Template, asTable = false) {
   const [{ jsPDF }, fonts] = await Promise.all([import("jspdf"), loadFonts()]);
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const reg = (k: keyof typeof FONT_FILES, fam: string, st: string) => {
@@ -64,7 +68,7 @@ export async function ficheToPDF(f: Fiche, key: TemplateKey) {
   const ph = hasPhoto ? Math.min(52, pw * ((f.photoH || 3) / (f.photoW || 2))) : 0;
   const textW = hasPhoto ? CW - pw - 8 : CW;
   if (T.band) { doc.setFillColor(...T.bar); doc.rect(0, 0, W, 3.2, "F"); }
-  label(kicker(f), M); y += 7.5;
+  label(kicker(f, asTable), M); y += 7.5;
   set(text, "bold", base + 12);
   const title = split(titleOf(f), textW);
   for (const ln of title) { doc.text(ln, M, y + 7.4); y += 9; }
@@ -84,7 +88,7 @@ export async function ficheToPDF(f: Fiche, key: TemplateKey) {
   y = headBottom;
   doc.setDrawColor(...T.bar); doc.setLineWidth(0.7); doc.line(M, y, W - M, y); y += 7 * g;
 
-  for (const b of blocks(f)) {
+  for (const b of blocks(f, asTable)) {
     if (b.t === "h") {
       need(16); y += 2.5 * g;
       set(text, "bold", base + 4.5); doc.text(b.text, M, y + 5.5);
@@ -121,6 +125,49 @@ export async function ficheToPDF(f: Fiche, key: TemplateKey) {
         write(split(para, CW), M, lh); y += 0.8 * g;
       }
       y += 2.5 * g;
+    } else if (b.t === "table") {
+      const pad = 2.2, cw = TABLE_COLS.map((k) => k * CW);
+      const cellFont: [string, string, number][] = [[text, "bold", base - 0.5], ["serif", "italic", base], ["mono", "normal", base - 2], [text, "normal", base - 0.5]];
+      const head = () => {
+        const hh = lh + 2 * pad;
+        if (T.outline) { doc.setDrawColor(...INK); doc.setLineWidth(0.4); doc.rect(M, y, CW, hh); }
+        else { doc.setFillColor(...T.bar); doc.rect(M, y, CW, hh, "F"); }
+        let x = M;
+        b.head.forEach((h, i) => {
+          if (T.label === "mono") { set("mono", "normal", 7.5, T.outline ? INK : onColor(T.bar)); doc.setCharSpace(0.4); doc.text(h.toUpperCase(), x + pad, y + pad + lh * 0.72); doc.setCharSpace(0); }
+          else { set(text, "bold", base - 0.5, T.outline ? INK : onColor(T.bar)); doc.text(h, x + pad, y + pad + lh * 0.75); }
+          x += cw[i];
+        });
+        y += hh;
+      };
+      need(lh * 4 + 2 * pad); y += 1 * g;
+      head();
+      b.rows.forEach((row, r) => {
+        let rest = row.map((cell, i) => { set(...cellFont[i]); return cell ? split(cell, cw[i] - 2 * pad) : []; });
+        let first = true;
+        while (first || rest.some((c) => c.length)) {
+          first = false;
+          const room = Math.floor((H - 16 - y - 2 * pad) / lh);
+          if (room < 2) { doc.addPage(); y = M; head(); continue; }
+          const take = rest.map((c) => c.slice(0, room));
+          rest = rest.map((c) => c.slice(room));
+          const rh = Math.max(1, ...take.map((c) => c.length)) * lh + 2 * pad;
+          if (!T.outline && r % 2 === 1) { doc.setFillColor(...T.highlight); doc.rect(M, y, CW, rh, "F"); }
+          doc.setDrawColor(...LINE); doc.setLineWidth(0.2);
+          doc.line(M, y + rh, M + CW, y + rh);
+          let x = M;
+          take.forEach((lines, i) => {
+            if (i > 0) doc.line(x, y, x, y + rh);
+            set(...cellFont[i], i === 2 ? GREY : INK);
+            lines.forEach((ln, k) => doc.text(ln, x + pad, y + pad + lh * (k + 0.75)));
+            x += cw[i];
+          });
+          doc.line(M, y, M, y + rh); doc.line(M + CW, y, M + CW, y + rh);
+          y += rh;
+          if (rest.some((c) => c.length)) { doc.addPage(); y = M; head(); }
+        }
+      });
+      y += 5 * g;
     } else {
       y += 2 * g;
     }
@@ -132,5 +179,5 @@ export async function ficheToPDF(f: Fiche, key: TemplateKey) {
     doc.text(titleOf(f).slice(0, 70), M, H - 9);
     doc.text(`CALLIOPE · ${i}/${n}`, W - M, H - 9, { align: "right" });
   }
-  return { filename: fileName(f, "pdf"), blob: doc.output("blob") };
+  return { filename: fileName(f, "pdf", asTable), blob: doc.output("blob") };
 }

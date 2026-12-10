@@ -3,7 +3,7 @@ import { SalksLogo } from './SalksLogo';
 import { legalList, type LegalDocKey, type LegalLang } from './legal';
 
 /**
- * Pied de page commun à tous les sites Salks., sur le modèle de Chronos :
+ * Pied de page commun à tous les sites Salks., sur le modèle des vitrines :
  * bandeau « géré et maintenu par Salks. », liens du site, projets, Salks.,
  * contact, puis © et pages légales.
  */
@@ -15,11 +15,9 @@ export const SALKS_LINKS = {
 };
 
 export const SALKS_PROJECTS = [
-  { name: 'Chronos', href: 'https://docs.salks.me', hue: '#c4b5fd' },
   { name: 'Kern', href: 'https://kern.salks.me', hue: '#ff7a3d' },
   { name: 'Hermès', href: 'https://hermes.salks.me', hue: '#9b7dff' },
   { name: 'Mnémosyne', href: 'https://mnemo.salks.me', hue: '#f472b6' },
-  { name: 'Minecraft', href: 'https://docs.salks.me/minecraft', hue: '#5fd068' },
   { name: 'MySchool', href: 'https://myschool.salks.me', hue: '#3fd0c9' },
   { name: 'Calliope', href: 'https://calliope.salks.me', hue: '#b9e15c' },
 ];

@@ -1,0 +1,33 @@
+/* Copie de freelance/sites/_salks : ne pas modifier ici, relancer sync.mjs. */
+/* Messages Discord simulés (Discord.tsx). Couleurs de Discord, thème sombre ou clair selon le site. */
+.dc{--dc-bg:#313338;--dc-head:#2b2d31;--dc-box:#2b2d31;--dc-line:#3f4147;--dc-ink:#dbdee1;--dc-name:#f2f3f5;--dc-mute:#949ba4;--dc-sec:#4e5058;--dc-sec-ink:#fff;--dc-input:#383a40;--dc-mention:rgba(88,101,242,.3);--dc-mention-ink:#c9cdfb;
+  display:flex;flex-direction:column;background:var(--dc-bg);color:var(--dc-ink);border-radius:14px;overflow:hidden;font:15px/1.375 "gg sans","Noto Sans",var(--font-inter),Inter,system-ui,sans-serif;text-align:left;border:1px solid #0003}
+:root[data-theme=light] .dc{--dc-bg:#fff;--dc-head:#f2f3f5;--dc-box:#f2f3f5;--dc-line:#e1e2e4;--dc-ink:#313338;--dc-name:#060607;--dc-mute:#5c5e66;--dc-sec:#6d6f78;--dc-input:#ebedef;--dc-mention:rgba(88,101,242,.15);--dc-mention-ink:#505cdc}
+.dc-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #0000002e;box-shadow:0 1px 0 #0000000d;font-size:15px;color:var(--dc-name)}
+.dc-hash{color:var(--dc-mute);font-size:20px;line-height:1;font-weight:500}
+.dc-feed{display:flex;flex-direction:column;gap:2px;padding:14px 0 12px;flex:1;overflow:hidden}
+.dc-msg{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 14px;padding:4px 16px 4px 14px}
+.dc-msg.compact{padding-top:0}
+.dc-msg.compact .dc-body{grid-column:2}
+.dc-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--font-sora),Sora,sans-serif;color:#fff;object-fit:cover}
+.dc-body{display:flex;flex-direction:column;gap:4px;min-width:0}
+.dc-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dc-name b{color:var(--dc-name);font-weight:600}
+.dc-app{display:inline-flex;align-items:center;height:15px;padding:0 4px;border-radius:3px;background:#5865f2;color:#fff;font-size:10px;font-weight:600;letter-spacing:.02em}
+.dc-name time{color:var(--dc-mute);font-size:12px;margin-left:2px}
+.dc-box{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:8px;background:var(--dc-box);border:1px solid var(--dc-line);border-left:4px solid var(--dc-mute);max-width:520px}
+.dc-h2{font-size:19px;line-height:1.3;font-weight:700;color:var(--dc-name);margin:0}
+.dc-p{margin:0;white-space:pre-line}
+.dc-p b{color:var(--dc-name)}
+.dc-sub{margin:0;font-size:12.5px;color:var(--dc-mute)}
+.dc-sep{border:0;border-top:1px solid var(--dc-line);margin:4px 0;width:100%}
+.dc-sep.blank{border-color:transparent;margin:2px 0}
+.dc-img{display:block;width:100%;height:auto;border-radius:8px}
+.dc-row{display:flex;flex-wrap:wrap;gap:8px}
+.dc-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 14px;border-radius:8px;font-size:14px;font-weight:500;color:#fff;background:var(--dc-sec);white-space:nowrap}
+.dc-btn.primary{background:#5865f2}.dc-btn.success{background:#248046}.dc-btn.danger{background:#da373c}
+.dc-btn.link{background:var(--dc-sec)}
+.dc-mention{background:var(--dc-mention);color:var(--dc-mention-ink);border-radius:3px;padding:0 2px;font-weight:500}
+.dc-input{margin:6px 16px 14px;padding:11px 16px;border-radius:8px;background:var(--dc-input);color:var(--dc-mute);font-size:14.5px}
+.dc .dc-p code{font-family:var(--font-jb),Consolas,monospace;font-size:.85em;background:var(--dc-head);padding:1px 4px;border-radius:4px;color:inherit}
+@media(max-width:600px){.dc{font-size:14px}.dc-h2{font-size:17px}.dc-msg{gap:0 10px;padding-inline:10px}.dc-av{width:34px;height:34px}.dc-msg{grid-template-columns:34px minmax(0,1fr)}}

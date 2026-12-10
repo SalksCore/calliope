@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SiteShell } from "@/components/SiteShell";
 import { ADDENDA } from "@/components/legal-addenda";
-import { LegalDocumentPage } from "@/components/salks/LegalPages";
+import { KitLegalDoc } from "@/components/salks/KitLegal";
 import { docFromPath, legalList } from "@/components/salks/legal";
 import { legalMetadata } from "@/components/salks/seo";
 
@@ -23,11 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LegalDoc({ params }: Props) {
   const doc = docFromPath((await params).doc);
   if (!doc) notFound();
-  const page = await LegalDocumentPage({ site: "calliope", siteName: "Calliope", doc, lang: "fr", base: "/legal", addenda: ADDENDA });
+  const page = await KitLegalDoc({ site: "calliope", siteName: "Calliope", doc, lang: "fr", base: "/legal", addenda: ADDENDA });
   if (!page) notFound();
-  return (
-    <SiteShell>
-      {page}
-    </SiteShell>
-  );
+  return page;
 }

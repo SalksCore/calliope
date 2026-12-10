@@ -1,6 +1,7 @@
 /* Modèles de données des fiches. Aucune donnée ne quitte le navigateur. */
 
-export type Citation = { citation: string; procede: string; analyse: string };
+/** ligne : le numéro de ligne ou de vers de la citation (colonne « Justifier » du tableau). Absent des anciennes fiches. */
+export type Citation = { citation: string; procede: string; analyse: string; ligne?: string };
 export type Mouvement = { titre: string; lignes: string; citations: Citation[] };
 
 export type FicheEL = {
@@ -50,13 +51,40 @@ export type FicheDissert = {
   updatedAt: number;
 };
 
-export type Fiche = FicheEL | FicheDissert;
+/**
+ * Mode 3 : le tableau d'explicitation. Une ligne par citation :
+ * nommer (le procédé), citer (la citation), justifier (la ligne ou le vers), expliciter (l'explication).
+ */
+export type LigneTableau = { nommer: string; citer: string; justifier: string; expliciter: string };
+
+export type FicheTableau = {
+  id: string;
+  mode: "tableau";
+  titre: string;
+  oeuvre: string;
+  auteur: string;
+  parcours: string;
+  numero: string;
+  problematique: string;
+  lignes: LigneTableau[];
+  notes: string;
+  /** Fiche d'origine, quand le tableau a été tiré d'une explication linéaire ou d'une dissertation */
+  source?: string;
+  updatedAt: number;
+};
+
+export type Fiche = FicheEL | FicheDissert | FicheTableau;
+export type Mode = Fiche["mode"];
+
+export const MODE_LABEL: Record<Mode, string> = { el: "Explication linéaire", dissert: "Dissertation", tableau: "Tableau" };
+export const MODE_SHORT: Record<Mode, string> = { el: "EL", dissert: "Dissert", tableau: "Tableau" };
 
 export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
 
 export const uid = () => "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 export const emptyCitation = (): Citation => ({ citation: "", procede: "", analyse: "" });
 export const emptyMouvement = (): Mouvement => ({ titre: "", lignes: "", citations: [emptyCitation()] });
+export const emptyLigne = (): LigneTableau => ({ nommer: "", citer: "", justifier: "", expliciter: "" });
 
 export function newEL(): FicheEL {
   return {
@@ -85,14 +113,14 @@ export function exampleEL(): FicheEL {
     problematique: "Comment ce poème transforme-t-il un voyage d'apparence amoureuse en hommage funèbre ?",
     mouvements: [
       { titre: "Un départ déterminé", lignes: "v. 1 à 4", citations: [
-        { citation: "Demain, dès l'aube, à l'heure où blanchit la campagne,", procede: "Rythme ternaire, compléments circonstanciels de temps", analyse: "L'accumulation des indications temporelles traduit l'impatience du poète : rien ne l'arrêtera." },
-        { citation: "Vois-tu, je sais que tu m'attends.", procede: "Apostrophe, tutoiement", analyse: "Le destinataire semble vivant : le lecteur croit à un rendez-vous amoureux." },
+        { citation: "Demain, dès l'aube, à l'heure où blanchit la campagne,", ligne: "v. 1", procede: "Rythme ternaire, compléments circonstanciels de temps", analyse: "L'accumulation des indications temporelles traduit l'impatience du poète : rien ne l'arrêtera." },
+        { citation: "Vois-tu, je sais que tu m'attends.", ligne: "v. 2", procede: "Apostrophe, tutoiement", analyse: "Le destinataire semble vivant : le lecteur croit à un rendez-vous amoureux." },
       ] },
       { titre: "Une marche coupée du monde", lignes: "v. 5 à 8", citations: [
-        { citation: "Je marcherai les yeux fixés sur mes pensées,", procede: "Métaphore, futur de certitude", analyse: "La marche devient intérieure : le poète ne voit plus le monde, il est tout entier dans son deuil." },
+        { citation: "Je marcherai les yeux fixés sur mes pensées,", ligne: "v. 5", procede: "Métaphore, futur de certitude", analyse: "La marche devient intérieure : le poète ne voit plus le monde, il est tout entier dans son deuil." },
       ] },
       { titre: "L'arrivée sur la tombe", lignes: "v. 9 à 12", citations: [
-        { citation: "Et quand j'arriverai, je mettrai sur ta tombe", procede: "Chute, révélation", analyse: "Le mot « tombe » révèle la vérité : la destinataire est morte, et le poème se relit comme un hommage." },
+        { citation: "Et quand j'arriverai, je mettrai sur ta tombe", ligne: "v. 11", procede: "Chute, révélation", analyse: "Le mot « tombe » révèle la vérité : la destinataire est morte, et le poème se relit comme un hommage." },
       ] },
     ],
     conclusion:
@@ -121,11 +149,64 @@ export function exampleDissert(): FicheDissert {
   };
 }
 
+export function newTableau(): FicheTableau {
+  return {
+    id: uid(), mode: "tableau", titre: "", oeuvre: "", auteur: "", parcours: "", numero: "", problematique: "",
+    lignes: [emptyLigne(), emptyLigne(), emptyLigne()], notes: "", updatedAt: Date.now(),
+  };
+}
+
+export function exampleTableau(): FicheTableau {
+  return { ...toTableau(exampleEL()), id: uid(), source: undefined };
+}
+
+const tr = (s?: string) => (s || "").trim();
+
+/**
+ * Les lignes du tableau d'explicitation d'une fiche, quel que soit son mode :
+ *  - explication linéaire : procédé → nommer, citation → citer, ligne (ou lignes du mouvement) → justifier, analyse → expliciter ;
+ *  - dissertation : thème → nommer, citation → citer, référence → justifier, analyse → expliciter ;
+ *  - tableau : ses propres lignes.
+ */
+export function lignesOf(f: Fiche): LigneTableau[] {
+  if (f.mode === "tableau") return f.lignes;
+  if (f.mode === "el") {
+    return f.mouvements.flatMap((m) => m.citations
+      .filter((c) => tr(c.citation) || tr(c.procede) || tr(c.analyse))
+      .map((c) => ({ nommer: tr(c.procede), citer: tr(c.citation), justifier: tr(c.ligne) || tr(m.lignes), expliciter: tr(c.analyse) })));
+  }
+  return f.citations
+    .filter((c) => tr(c.citation) || tr(c.analyse))
+    .map((c) => ({ nommer: tr(c.theme), citer: tr(c.citation), justifier: tr(c.ref), expliciter: tr(c.analyse) }));
+}
+
+/** Tire un tableau d'explicitation (mode 3) d'une fiche existante, sans toucher à l'original. */
+export function toTableau(f: Fiche): FicheTableau {
+  if (f.mode === "tableau") return { ...structuredClone(f), id: uid(), updatedAt: Date.now() };
+  const lignes = lignesOf(f);
+  return {
+    ...newTableau(),
+    titre: f.titre,
+    oeuvre: f.oeuvre,
+    auteur: f.auteur,
+    parcours: f.parcours,
+    numero: f.mode === "el" ? f.numero : "",
+    problematique: f.mode === "el" ? f.problematique : "",
+    lignes: lignes.length ? lignes : [emptyLigne()],
+    source: f.id,
+  };
+}
+
 /** Complète une fiche importée avec les champs manquants. */
 export function normalize(raw: unknown): Fiche | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Partial<Fiche>;
   if (r.mode === "el") return { ...newEL(), ...(r as Partial<FicheEL>), mode: "el" };
   if (r.mode === "dissert") return { ...newDissert(), ...(r as Partial<FicheDissert>), mode: "dissert" };
+  if (r.mode === "tableau") {
+    const t = { ...newTableau(), ...(r as Partial<FicheTableau>), mode: "tableau" as const };
+    t.lignes = (Array.isArray(t.lignes) ? t.lignes : []).map((l) => ({ ...emptyLigne(), ...l }));
+    return t;
+  }
   return null;
 }

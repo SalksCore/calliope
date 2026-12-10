@@ -1,21 +1,23 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ROMAN, emptyCitation, emptyMouvement, type FicheDissert, type FicheEL } from "@/lib/fiche";
+import { ROMAN, emptyCitation, emptyLigne, emptyMouvement, type FicheDissert, type FicheEL, type FicheTableau } from "@/lib/fiche";
 import { AddButton, AutoText, Block, RemoveButton, TextField } from "./fields";
 
 type Edit<F> = (fn: (draft: F) => void) => void;
 
-function SheetHead({ kicker, title, placeholder, onTitle, children, side }: {
-  kicker: string; title: string; placeholder: string; onTitle: (v: string) => void; children: React.ReactNode; side?: React.ReactNode;
+function SheetHead({ title, label, placeholder, onTitle, children, side }: {
+  kicker?: string; title: string; label: string; placeholder: string; onTitle: (v: string) => void; children: React.ReactNode; side?: React.ReactNode;
 }) {
   return (
-    <section className="sheet-head">
-      <div className="inner">
-        <div>
-          <span className="kicker"><i />{kicker}</span>
-          <input type="text" className="title-input" id="i-titre" value={title} placeholder={placeholder} aria-label="Titre de la fiche" onChange={(e) => onTitle(e.target.value)} />
-          <div className="meta-grid">{children}</div>
+    <section className="grp">
+      <b>{label}</b>
+      <div className={side ? "head-side" : undefined}>
+        <div className="stack">
+          <label className="fl" htmlFor="i-titre">Titre
+            <input type="text" id="i-titre" value={title} placeholder={placeholder} onChange={(e) => onTitle(e.target.value)} />
+          </label>
+          <div className="row2">{children}</div>
         </div>
         {side}
       </div>
@@ -27,7 +29,7 @@ function SheetHead({ kicker, title, placeholder, onTitle, children, side }: {
 export function ElForm({ f, edit }: { f: FicheEL; edit: Edit<FicheEL> }) {
   return (
     <>
-      <SheetHead kicker={"Explication linéaire" + (f.numero ? " · " + f.numero : "")} title={f.titre} placeholder="Titre du texte" onTitle={(v) => edit((d) => { d.titre = v; })}>
+      <SheetHead label="Le texte" title={f.titre} placeholder="Demain, dès l'aube…" onTitle={(v) => edit((d) => { d.titre = v; })}>
         <TextField id="i-auteur" label="Auteur" value={f.auteur} placeholder="Victor Hugo" onChange={(v) => edit((d) => { d.auteur = v; })} />
         <TextField id="i-oeuvre" label="Œuvre" value={f.oeuvre} placeholder="Les Contemplations (1856)" onChange={(v) => edit((d) => { d.oeuvre = v; })} />
         <TextField id="i-parcours" label="Parcours" value={f.parcours} placeholder="Les Mémoires d'une âme" onChange={(v) => edit((d) => { d.parcours = v; })} />
@@ -47,23 +49,22 @@ export function ElForm({ f, edit }: { f: FicheEL; edit: Edit<FicheEL> }) {
           <div className="mvt" key={i}>
             <div className="mvt-head">
               <span className="roman">{ROMAN[i] || i + 1}</span>
-              <input type="text" id={`mt${i}`} value={m.titre} placeholder="Titre du mouvement" aria-label={`Titre du mouvement ${i + 1}`} onChange={(e) => edit((d) => { d.mouvements[i].titre = e.target.value; })} />
-              <input type="text" id={`ml${i}`} className="lines" value={m.lignes} placeholder="l. 1 à 8" aria-label="Lignes ou vers" onChange={(e) => edit((d) => { d.mouvements[i].lignes = e.target.value; })} />
-              <RemoveButton label="Supprimer ce mouvement" onClick={() => edit((d) => { d.mouvements.splice(i, 1); })} />
+              <TextField id={`mt${i}`} label="Titre du mouvement" value={m.titre} placeholder="Un départ déterminé" onChange={(v) => edit((d) => { d.mouvements[i].titre = v; })} />
+              <TextField id={`ml${i}`} label="Lignes ou vers" className="lines" value={m.lignes} placeholder="v. 1 à 4" onChange={(v) => edit((d) => { d.mouvements[i].lignes = v; })} />
+              <RemoveButton label={`Supprimer le mouvement ${i + 1}`} onClick={() => edit((d) => { d.mouvements.splice(i, 1); })} />
             </div>
-            <div className="stack">
-              {m.citations.map((c, j) => (
-                <div className="cit" key={j}>
-                  <div className="body">
-                    <AutoText id={`c${i}-${j}`} label="Citation" quote value={c.citation} placeholder="Colle ou recopie la citation…" onChange={(v) => edit((d) => { d.mouvements[i].citations[j].citation = v; })} />
-                    <AutoText id={`p${i}-${j}`} label="Procédés" rows={1} value={c.procede} placeholder="Anaphore, métaphore, rythme ternaire…" onChange={(v) => edit((d) => { d.mouvements[i].citations[j].procede = v; })} />
-                    <AutoText id={`a${i}-${j}`} label="Analyse" value={c.analyse} placeholder="L'effet produit, ce qu'il montre, le lien avec la problématique…" onChange={(v) => edit((d) => { d.mouvements[i].citations[j].analyse = v; })} />
-                  </div>
-                  <RemoveButton label="Retirer cette citation" onClick={() => edit((d) => { d.mouvements[i].citations.splice(j, 1); })} />
+            {m.citations.map((c, j) => (
+              <div className="cit" key={j}>
+                <AutoText id={`c${i}-${j}`} label="Citation" quote value={c.citation} placeholder="Colle ou recopie la citation…" onChange={(v) => edit((d) => { d.mouvements[i].citations[j].citation = v; })} />
+                <div className="row2 r-lp">
+                  <TextField id={`l${i}-${j}`} label="Ligne ou vers" value={c.ligne || ""} placeholder="v. 1" onChange={(v) => edit((d) => { d.mouvements[i].citations[j].ligne = v; })} />
+                  <AutoText id={`p${i}-${j}`} label="Procédés" rows={1} value={c.procede} placeholder="Anaphore, métaphore, rythme ternaire…" onChange={(v) => edit((d) => { d.mouvements[i].citations[j].procede = v; })} />
                 </div>
-              ))}
-              <AddButton onClick={() => edit((d) => { d.mouvements[i].citations.push(emptyCitation()); })}>Ajouter une citation</AddButton>
-            </div>
+                <AutoText id={`a${i}-${j}`} label="Analyse" value={c.analyse} placeholder="L'effet produit, ce qu'il montre, le lien avec la problématique…" onChange={(v) => edit((d) => { d.mouvements[i].citations[j].analyse = v; })} />
+                <RemoveButton label="Retirer cette citation" text="Retirer la citation" onClick={() => edit((d) => { d.mouvements[i].citations.splice(j, 1); })} />
+              </div>
+            ))}
+            <AddButton onClick={() => edit((d) => { d.mouvements[i].citations.push(emptyCitation()); })}>Ajouter une citation</AddButton>
           </div>
         ))}
         <AddButton onClick={() => edit((d) => { d.mouvements.push(emptyMouvement()); })}>Ajouter un mouvement</AddButton>
@@ -138,7 +139,7 @@ function Cover({ f, edit, onError }: { f: FicheDissert; edit: Edit<FicheDissert>
 export function DissertForm({ f, edit, onError }: { f: FicheDissert; edit: Edit<FicheDissert>; onError: (m: string) => void }) {
   return (
     <>
-      <SheetHead kicker="Dissertation" title={f.titre} placeholder="Titre de l'œuvre" onTitle={(v) => edit((d) => { d.titre = v; })} side={<Cover f={f} edit={edit} onError={onError} />}>
+      <SheetHead label="L'œuvre" title={f.titre} placeholder="Titre de l'œuvre" onTitle={(v) => edit((d) => { d.titre = v; })} side={<Cover f={f} edit={edit} onError={onError} />}>
         <TextField id="i-oeuvre" label="Œuvre" value={f.oeuvre} placeholder="Les Fleurs du mal" onChange={(v) => edit((d) => { d.oeuvre = v; })} />
         <TextField id="i-auteur" label="Auteur" value={f.auteur} placeholder="Charles Baudelaire" onChange={(v) => edit((d) => { d.auteur = v; })} />
         <TextField id="i-annee" label="Parution" value={f.annee} placeholder="1857" onChange={(v) => edit((d) => { d.annee = v; })} />
@@ -155,7 +156,7 @@ export function DissertForm({ f, edit, onError }: { f: FicheDissert; edit: Edit<
       </Block>
       <Block n={3} title="L'œuvre">
         <AutoText id="t-resume" label="Résumé et structure" rows={4} value={f.resume} placeholder="Structure, grandes étapes…" onChange={(v) => edit((d) => { d.resume = v; })} />
-        <div className="grid2">
+        <div className="row2">
           <AutoText id="t-themes" label="Thèmes" value={f.themes} placeholder="Thèmes principaux…" onChange={(v) => edit((d) => { d.themes = v; })} />
           <AutoText id="t-perso" label="Personnages et figures" value={f.personnages} placeholder="Personnages ou figures clés…" onChange={(v) => edit((d) => { d.personnages = v; })} />
         </div>
@@ -163,15 +164,13 @@ export function DissertForm({ f, edit, onError }: { f: FicheDissert; edit: Edit<
       <Block n={4} title="Citations clés" hint="Les citations à connaître, avec leur référence et leur usage en dissertation.">
         {f.citations.map((c, j) => (
           <div className="cit" key={j}>
-            <div className="body">
               <AutoText id={`dc${j}`} label="Citation" quote value={c.citation} placeholder="La citation…" onChange={(v) => edit((d) => { d.citations[j].citation = v; })} />
-              <div className="grid2">
+              <div className="row2">
                 <TextField id={`dr${j}`} label="Référence" value={c.ref} placeholder="« L'Albatros », p. 12" onChange={(v) => edit((d) => { d.citations[j].ref = v; })} />
                 <TextField id={`dt${j}`} label="Thème" value={c.theme} placeholder="Le poète maudit" onChange={(v) => edit((d) => { d.citations[j].theme = v; })} />
               </div>
               <AutoText id={`da${j}`} label="Analyse et usage" value={c.analyse} placeholder="Ce que la citation montre, dans quelle partie l'utiliser…" onChange={(v) => edit((d) => { d.citations[j].analyse = v; })} />
-            </div>
-            <RemoveButton label="Retirer cette citation" onClick={() => edit((d) => { d.citations.splice(j, 1); })} />
+            <RemoveButton label="Retirer cette citation" text="Retirer la citation" onClick={() => edit((d) => { d.citations.splice(j, 1); })} />
           </div>
         ))}
         <AddButton onClick={() => edit((d) => { d.citations.push({ citation: "", ref: "", theme: "", analyse: "" }); })}>Ajouter une citation</AddButton>
@@ -179,17 +178,63 @@ export function DissertForm({ f, edit, onError }: { f: FicheDissert; edit: Edit<
       <Block n={5} title="Sujets et plans" hint="Les sujets probables et leurs plans détaillés.">
         {f.sujets.map((s, j) => (
           <div className="cit" key={j}>
-            <div className="body">
               <AutoText id={`ss${j}`} label="Sujet" rows={1} value={s.sujet} placeholder="Dans quelle mesure… ?" onChange={(v) => edit((d) => { d.sujets[j].sujet = v; })} />
               <AutoText id={`sp${j}`} label="Plan" rows={3} value={s.plan} placeholder={"I. …\nII. …\nIII. …"} onChange={(v) => edit((d) => { d.sujets[j].plan = v; })} />
-            </div>
-            <RemoveButton label="Retirer ce sujet" onClick={() => edit((d) => { d.sujets.splice(j, 1); })} />
+            <RemoveButton label="Retirer ce sujet" text="Retirer le sujet" onClick={() => edit((d) => { d.sujets.splice(j, 1); })} />
           </div>
         ))}
         <AddButton onClick={() => edit((d) => { d.sujets.push({ sujet: "", plan: "" }); })}>Ajouter un sujet</AddButton>
       </Block>
       <Block n={6} title="Notes">
         <AutoText id="t-notes" ariaLabel="Notes" rows={3} value={f.notes} placeholder="Arguments, exemples d'autres œuvres, remarques du prof…" onChange={(v) => edit((d) => { d.notes = v; })} />
+      </Block>
+    </>
+  );
+}
+
+/* ─────────────────────────── Mode 3 : tableau d'explicitation ─────────────────────────── */
+export function TableauForm({ f, edit, sourceTitle, onSource }: {
+  f: FicheTableau; edit: Edit<FicheTableau>; sourceTitle?: string; onSource?: () => void;
+}) {
+  return (
+    <>
+      <SheetHead label="Le texte" title={f.titre} placeholder="Titre du texte" onTitle={(v) => edit((d) => { d.titre = v; })}>
+        <TextField id="i-auteur" label="Auteur" value={f.auteur} placeholder="Victor Hugo" onChange={(v) => edit((d) => { d.auteur = v; })} />
+        <TextField id="i-oeuvre" label="Œuvre" value={f.oeuvre} placeholder="Les Contemplations (1856)" onChange={(v) => edit((d) => { d.oeuvre = v; })} />
+        <TextField id="i-parcours" label="Parcours" value={f.parcours} placeholder="Les Mémoires d'une âme" onChange={(v) => edit((d) => { d.parcours = v; })} />
+        <TextField id="i-numero" label="Numéro" value={f.numero} placeholder="Texte 2" onChange={(v) => edit((d) => { d.numero = v; })} />
+      </SheetHead>
+
+      {sourceTitle && (
+        <p className="from">Tiré de la fiche <button type="button" className="linkish" onClick={onSource}>{sourceTitle}</button>. La fiche d&apos;origine n&apos;a pas été modifiée.</p>
+      )}
+
+      <Block title="Problématique">
+        <AutoText id="t-pb" ariaLabel="Problématique" rows={1} value={f.problematique} placeholder="Comment… ? En quoi… ?" onChange={(v) => edit((d) => { d.problematique = v; })} />
+      </Block>
+
+      <Block title="Le tableau" hint="Une ligne par idée. Nommer : le procédé. Citer : la citation exacte. Justifier : la ligne ou le vers. Expliciter : l'effet produit et le sens.">
+        {f.lignes.map((l, i) => (
+          <div className="cit tl" key={i}>
+            <span className="tl-n">{i + 1}</span>
+            <div className="row2">
+              <TextField id={`tn${i}`} label="Nommer" value={l.nommer} placeholder="Métaphore" onChange={(v) => edit((d) => { d.lignes[i].nommer = v; })} />
+              <TextField id={`tj${i}`} label="Justifier (ligne)" value={l.justifier} placeholder="v. 5" onChange={(v) => edit((d) => { d.lignes[i].justifier = v; })} />
+            </div>
+            <AutoText id={`tc${i}`} label="Citer" quote rows={1} value={l.citer} placeholder="« Je marcherai les yeux fixés sur mes pensées »" onChange={(v) => edit((d) => { d.lignes[i].citer = v; })} />
+            <AutoText id={`te${i}`} label="Expliciter" value={l.expliciter} placeholder="Ce que le procédé produit, et ce qu'il montre…" onChange={(v) => edit((d) => { d.lignes[i].expliciter = v; })} />
+            <div className="tl-act">
+              <button className="mini-btn" type="button" disabled={i === 0} aria-label={`Monter la ligne ${i + 1}`} onClick={() => edit((d) => { [d.lignes[i - 1], d.lignes[i]] = [d.lignes[i], d.lignes[i - 1]]; })}>↑</button>
+              <button className="mini-btn" type="button" disabled={i === f.lignes.length - 1} aria-label={`Descendre la ligne ${i + 1}`} onClick={() => edit((d) => { [d.lignes[i + 1], d.lignes[i]] = [d.lignes[i], d.lignes[i + 1]]; })}>↓</button>
+              <RemoveButton label={`Retirer la ligne ${i + 1}`} text="Retirer la ligne" onClick={() => edit((d) => { d.lignes.splice(i, 1); })} />
+            </div>
+          </div>
+        ))}
+        <AddButton onClick={() => edit((d) => { d.lignes.push(emptyLigne()); })}>Ajouter une ligne</AddButton>
+      </Block>
+
+      <Block title="Notes" hint="Facultatif.">
+        <AutoText id="t-notes" ariaLabel="Notes" rows={3} value={f.notes} placeholder="Remarques du prof, pièges, questions possibles…" onChange={(v) => edit((d) => { d.notes = v; })} />
       </Block>
     </>
   );
