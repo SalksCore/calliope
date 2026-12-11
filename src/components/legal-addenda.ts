@@ -44,6 +44,6 @@ Depuis les réglages de ton navigateur (*Effacer les données du site*). Attenti
 | [docx](https://github.com/dolanmiu/docx) | Export Word | MIT |
 | [Source Serif 4](https://github.com/adobe-fonts/source-serif) | Police des fiches | SIL Open Font License 1.1 |
 
-Le code de Calliope est publié sous licence MIT. Le contenu des fiches appartient à celles et ceux qui les écrivent ; les extraits cités dans les fiches d'exemple relèvent du domaine public ou du droit de courte citation à des fins d'enseignement.`,
+Le code de Calliope est publié sous licence GNU AGPL-3.0. Le contenu des fiches appartient à celles et ceux qui les écrivent ; les extraits cités dans les fiches d'exemple relèvent du domaine public ou du droit de courte citation à des fins d'enseignement.`,
   },
 };

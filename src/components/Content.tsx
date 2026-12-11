@@ -32,7 +32,7 @@ export function Content({ faq }: { faq: [string, string][] }) {
                 <span>tes textes restent chez toi</span>
               </div>
               <div>
-                <b>MIT</b>
+                <b>AGPL</b>
                 <span>code ouvert</span>
               </div>
             </div>
@@ -312,7 +312,7 @@ export function Content({ faq }: { faq: [string, string][] }) {
               </li>
               <li>
                 <span>
-                  <b>Code sous licence MIT.</b> <code>npm install</code> puis <code>npm run dev</code>{' '}
+                  <b>Code sous licence GNU AGPL-3.0.</b> <code>npm install</code> puis <code>npm run dev</code>{' '}
                   pour le lancer chez toi.
                 </span>
               </li>

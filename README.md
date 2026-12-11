@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/licence-MIT-b9e15c" alt="Licence MIT">
+  <img src="https://img.shields.io/badge/licence-AGPL--3.0-b9e15c" alt="Licence AGPL-3.0">
   <img src="https://img.shields.io/badge/Next.js-16-b9e15c" alt="Next.js 16">
   <img src="https://img.shields.io/badge/donn%C3%A9es-rien%20n'est%20stock%C3%A9-b9e15c" alt="Rien n'est stocké">
   <img src="https://img.shields.io/badge/export-PDF%20%2B%20Word-b9e15c" alt="Export PDF et Word">
@@ -83,7 +83,7 @@ Tout est expliqué dans [CONTRIBUTING.md](CONTRIBUTING.md), y compris comment aj
 
 ## Licence
 
-[MIT](LICENSE). Polices sous SIL Open Font License 1.1, voir [src/fonts/LICENSE.md](src/fonts/LICENSE.md).
+[GNU AGPL-3.0](LICENSE) : tu peux utiliser, modifier et partager Calliope ; si tu fais tourner une version modifiée pour d’autres, tu dois leur donner accès à ton code. Polices Sora, Inter et JetBrains Mono sous SIL Open Font License 1.1.
 
 <p align="center">
   <a href="https://github.com/SalksCore">
