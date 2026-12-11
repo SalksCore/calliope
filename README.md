@@ -1,96 +1,86 @@
+<!-- Écrit par scripts/readme.mjs (dépôt SalksCore/SalksCore) : modifier scripts/readmes/calliope.md puis relancer. -->
+
+<p><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/banner-light.svg"><img src="docs/readme/banner-dark.svg" width="100%" alt="Calliope : Tes fiches du bac, prêtes à imprimer. Explication linéaire, dissertation, tableau d’explicitation. PDF ou Word."></picture></p>
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="public/img/logo-light.svg">
-    <img src="public/img/logo-dark.svg" alt="Calliope." width="340">
-  </picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/badge-agpl-3-0-light.svg"><img src="docs/readme/badge-agpl-3-0-dark.svg" height="28" alt="AGPL-3.0"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/badge-next-js-16-light.svg"><img src="docs/readme/badge-next-js-16-dark.svg" height="28" alt="Next.js 16"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/badge-100-statique-light.svg"><img src="docs/readme/badge-100-statique-dark.svg" height="28" alt="100 % statique"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/badge-pdf-word-light.svg"><img src="docs/readme/badge-pdf-word-dark.svg" height="28" alt="PDF + Word"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/badge-sans-compte-light.svg"><img src="docs/readme/badge-sans-compte-dark.svg" height="28" alt="Sans compte"></picture>
 </p>
-
 <p align="center">
-  <b>ΚΑΛΛΙΟΠΗ · la muse de l'éloquence</b><br>
-  Prépare tes textes du bac de français pour l'oral et l'écrit. Organise tes idées, vérifie le rendu de ta fiche et télécharge-la en PDF ou en Word. Sans inscription : tes textes restent dans ton navigateur.
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/licence-AGPL--3.0-b9e15c" alt="Licence AGPL-3.0">
-  <img src="https://img.shields.io/badge/Next.js-16-b9e15c" alt="Next.js 16">
-  <img src="https://img.shields.io/badge/donn%C3%A9es-rien%20n'est%20stock%C3%A9-b9e15c" alt="Rien n'est stocké">
-  <img src="https://img.shields.io/badge/export-PDF%20%2B%20Word-b9e15c" alt="Export PDF et Word">
-</p>
-
----
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/site-light.png">
-    <img src="docs/screenshots/site-dark.png" alt="Le site de Calliope" width="880">
-  </picture>
+<a href="https://calliope.salks.me/fiches"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/btn-ouvrir-calliope-light.svg"><img src="docs/readme/btn-ouvrir-calliope-dark.svg" height="46" alt="Ouvrir Calliope"></picture></a>&nbsp;
+<a href="#lancer-en-local"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/btn-lancer-en-local-light.svg"><img src="docs/readme/btn-lancer-en-local-dark.svg" height="46" alt="Lancer en local"></picture></a>&nbsp;
+<a href="https://github.com/SalksCore/calliope/issues"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/btn-proposer-une-idee-light.svg"><img src="docs/readme/btn-proposer-une-idee-dark.svg" height="46" alt="Proposer une idée"></picture></a>
 </p>
 
 ## Ce qu'elle fait
 
-| | |
+<p><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/features-light.svg"><img src="docs/readme/features-dark.svg" width="100%" alt="Trois modes : EL, dissertation, tableau Nommer · Citer · Justifier · Expliciter. Design du PDF : Modèle, couleur, police, taille, citations surlignées. Aperçu fidèle : Le vrai PDF, rendu pendant que tu écris. Rien ne part : Tes fiches restent dans ton navigateur"></picture></p>
+
+| Mode | Pour | Ce que contient la fiche |
+|---|---|---|
+| **Explication linéaire** | L'oral | Intro et conclusion, problématique, mouvements avec leurs lignes, citations avec procédés et analyse, question de grammaire |
+| **Dissertation** | L'écrit | Œuvre, auteur, mouvement, parcours, contexte, résumé, thèmes, citations clés, sujets et plans |
+| **Tableau d'explicitation** | Les deux | Une ligne par citation : **Nommer** le procédé, **Citer**, **Justifier** (ligne), **Expliciter** |
+
+Toute fiche, ancienne ou nouvelle, peut aussi s'exporter **en tableau**.
+
+<table><tr><td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/studio-light.png"><img src="docs/readme/studio-dark.png" alt="Le studio et l’aperçu du PDF"></picture></td><td width="50%"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/tableau-light.png"><img src="docs/readme/tableau-dark.png" alt="Le tableau d’explicitation"></picture></td></tr></table>
+
+## Le design du PDF
+
+| Réglage | Choix |
 |---|---|
-| **Explication linéaire** | Pour l'oral : intro et conclusion à coller, problématique, mouvements numérotés avec leurs lignes, et pour chaque citation ses procédés et ton analyse. Question de grammaire incluse. |
-| **Dissertation** | Pour l'œuvre intégrale : photo du livre, auteur, date, genre, mouvement, parcours, biographie, contexte, résumé, thèmes, citations clés et sujets avec leurs plans. |
-| **Troisième mode** | En préparation. Les idées sont les bienvenues dans les [issues](https://github.com/SalksCore/calliope/issues). |
-| **Aperçu en direct** | La fiche se recompose à chaque frappe dans le modèle choisi, aux mêmes mesures que le PDF. |
-| **Export PDF et Word** | Trois modèles : *Calliope* (les couleurs du projet), *Classique* (serif, sobre) et *Encre* (compact, noir et blanc). Accents, « guillemets » et espaces insécables respectés. |
-| **Tes données restent sur ton appareil** | Pas de compte ni de base de données. Les fiches restent dans ton navigateur et peuvent être sauvegardées dans un fichier `.json` pour être rouvertes quand tu veux. |
-| **Clair ou sombre** | Le thème suit celui de ton appareil, et se change d'un clic. |
+| **Modèle** | Calliope, Classique, Encre |
+| **Couleur** | Une palette, ou n'importe quelle couleur |
+| **Police** | Sans empattement ou à empattement |
+| **Taille et espacement** | Petite, moyenne ou grande ; compact ou aéré |
+| **Citations et bandeau** | Surlignées ou encadrées, bandeau de titre ou non |
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/editeur-light.png">
-    <img src="docs/screenshots/editeur-dark.png" alt="L'éditeur et son aperçu en direct" width="880">
-  </picture>
-</p>
+L'aperçu affiche **le vrai PDF**, rendu avec pdf.js à chaque modification.
 
-## Lancer le projet
+## Utiliser Calliope
 
-Il faut **Node.js 20.9 ou plus récent**.
+Rien à installer : [calliope.salks.me](https://calliope.salks.me). Tes fiches restent dans ton navigateur. Pour les garder ou changer d'appareil, exporte-les en `.json` et réimporte-les.
+
+## Lancer en local
+
+Il faut **Node.js 20.9** ou plus récent.
 
 ```bash
 git clone https://github.com/SalksCore/calliope.git
 cd calliope
 npm install
-npm run dev        # http://localhost:3000
+npm run dev          # http://localhost:3000
 ```
-
-`npm run build` produit un site **100 % statique** dans `out/`, à poser sur n'importe quel hébergeur de fichiers.
 
 ## Mettre en ligne
 
-Le site officiel tourne sur **Cloudflare Pages** : commande de build `npm run build`, dossier de sortie `out`. N'importe quel hébergeur de fichiers statiques fait l'affaire.
+```bash
+npm run build        # site 100 % statique dans out/
+```
 
-Le pied de page et les pages légales viennent du kit commun aux sites Salks. (`src/components/salks`). Si tu héberges ta propre copie, remplace-les par les tiens.
+Pose le dossier `out/` sur n'importe quel hébergeur de fichiers. Le site officiel tourne sur Cloudflare. Le pied de page et les pages légales viennent du kit commun des sites Salks (`src/components/salks`) : remplace-les par les tiens si tu héberges ta copie.
 
-## Sous le capot
+## Comment c'est construit
 
-| Dossier | Rôle |
+| Fichier | Rôle |
 |---|---|
-| `src/app/` | Les pages : accueil, `/fiches`, `/legal`, et les styles (`globals.css`) |
-| `src/components/` | Barre du haut, footer, couche panthéon, aperçu des modèles |
-| `src/components/editor/` | L'éditeur : formulaires EL et Dissert, liste des fiches, exports |
-| `src/lib/blocks.ts` | Met une fiche à plat : l'aperçu, le PDF et le Word lisent tous les trois ces blocs |
-| `src/lib/templates.ts` | Les trois modèles d'export |
-| `src/lib/pdf.ts`, `src/lib/docx.ts` | Les exports, avec [jsPDF](https://github.com/parallax/jsPDF) et [docx](https://github.com/dolanmiu/docx), chargés seulement au clic |
+| `src/lib/fiche.ts` | Les trois modes et la conversion en tableau |
+| `src/lib/blocks.ts` | Met une fiche à plat : l'aperçu, le PDF et le Word lisent ces blocs |
+| `src/lib/design.ts`, `templates.ts` | Modèles, palette, police, taille |
+| `src/lib/pdf.ts`, `docx.ts` | Exports avec [jsPDF](https://github.com/parallax/jsPDF) et [docx](https://github.com/dolanmiu/docx), chargés au clic |
+| `src/components/editor/` | Le studio, les formulaires et l'aperçu fidèle |
 
-Next.js 16 (App Router, export statique), React 19, TypeScript. Polices Plus Jakarta Sans, JetBrains Mono et Source Serif 4 hébergées dans le dépôt : aucun appel à un service tiers.
+Next.js 16 (export statique), React 19, TypeScript. Aucun appel à un service tiers, aucune donnée envoyée.
 
 ## Contribuer
 
-Tout est expliqué dans [CONTRIBUTING.md](CONTRIBUTING.md), y compris comment ajouter un mode de fichage.
+Tout est dans [CONTRIBUTING.md](CONTRIBUTING.md), y compris comment ajouter un mode de fichage. Les idées vont dans les [issues](https://github.com/SalksCore/calliope/issues).
 
 ## Licence
 
-[GNU AGPL-3.0](LICENSE) : tu peux utiliser, modifier et partager Calliope ; si tu fais tourner une version modifiée pour d’autres, tu dois leur donner accès à ton code. Polices Sora, Inter et JetBrains Mono sous SIL Open Font License 1.1.
+[GNU AGPL-3.0](LICENSE). Les versions publiées avant décembre 2026 restent sous MIT.
 
-<p align="center">
-  <a href="https://github.com/SalksCore">
-    <picture>
-      <source media="(prefers-color-scheme: light)" srcset="public/img/salks-logo-light.svg">
-      <img src="public/img/salks-logo-dark.svg" alt="Salks." width="110">
-    </picture>
-  </a><br>
-  <sub>Calliope est géré et maintenu par Salks.</sub>
-</p>
+<p><a href="https://salks.me"><picture><source media="(prefers-color-scheme: light)" srcset="docs/readme/footer-light.svg"><img src="docs/readme/footer-dark.svg" width="100%" alt="Conçu, développé et maintenu par Salks. Hermès  ·  Mnémosyne  ·  Calliope  ·  MySchool"></picture></a></p>
